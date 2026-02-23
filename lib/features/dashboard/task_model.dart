@@ -12,13 +12,23 @@ class TaskModel {
     required this.id,
   });
 
-  Map<String,dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'user_id' : userId,
-      'created_at' : createdAt,
-      'is_completed' : isCompleted,
-      'title' : title
+      // 'id': id,
+      'user_id': userId,
+      'created_at': createdAt,
+      'is_completed': isCompleted,
+      'title': title,
     };
+  }
+
+  factory TaskModel.fromMap({required Map<String, dynamic> map}) {
+    return TaskModel(
+      id: map['id'],
+      title: map['title'],
+      isCompleted: map['is_completed'],
+      userId: map['user_id'],
+      createdAt: map['created_at'],
+    );
   }
 }

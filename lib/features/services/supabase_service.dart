@@ -33,20 +33,39 @@ class SupabaseService{
   }
 
 
-  Future<void> signOut({required String email,required String password}) async{
+  Future<void> signOut() async{
     await instance.auth.signOut();
   }
 
-  Future<void> saveUser({required String email,required String name,required String id,}) async{
-   await instance.from(usersTable).insert({idColumn:id,userNameColumn:name,emailColumn:email});
+  Future<void> saveUser({required UserModel user}) async{
+   await instance.from(usersTable).insert({idColumn:user.id,userNameColumn:user.name,emailColumn:user.email});
   }
 
 
   Future<void> saveTask({required TaskModel task}) async{
-    await instance.from(usersTable).insert(task.toMap());
+    await instance.from(tasksTable).insert(task.toMap());
   }
 
   Future<UserModel?> getUser({required String userId}) async {
-    final res =  await instance.from(usersTable).select();
+    try{
+      final res = await instance.from(usersTable).select().eq(idColumn, userId);
+      if (res.isEmpty) return null;
+      final user = UserModel.fromMap(map: res.first);
+      return user;
+    }catch(e){
+      print(e);
+    }
+  }
+
+  Future<List<TaskModel>> getUsersTask({required String userId}) async {
+    try{
+      final res = await instance.from(tasksTable).select().eq(userIdColumnTask, userId);
+      if (res.isEmpty) return [];
+      final tasks = res.map((taskMap){return TaskModel.fromMap(map: taskMap);}).toList();
+      return tasks;
+    }catch(e){
+      print(e);
+    }
+    return [];
   }
 }

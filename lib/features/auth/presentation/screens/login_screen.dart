@@ -84,7 +84,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       SizedBox(height: 16),
 
-                      ElevatedButton(onPressed: () {}, child: Text('Log in')),
+                      ElevatedButton(onPressed: () {
+                        ref
+                            .read(authControllerProvider.notifier)
+                            .loginWithEmail(
+                          email: emailController.text,
+                          password: passwordController.text,
+                        );
+                      }, child: Text('Log in')),
                       SizedBox(height: 16),
                       Row(
                         children: [
@@ -105,12 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       SizedBox(height: 16),
                       OutlinedButton(
                         onPressed: () {
-                          ref
-                              .read(authControllerProvider.notifier)
-                              .loginWithEmail(
-                                email: emailController.text,
-                                password: passwordController.text,
-                              );
+
                         },
                         child: Text('Google'),
                       ),

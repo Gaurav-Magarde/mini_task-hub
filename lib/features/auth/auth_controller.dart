@@ -10,7 +10,8 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, AuthControl
 class AuthController extends AsyncNotifier<AuthControllerState> {
   @override
   Future<AuthControllerState> build() async {
-    final loggedUser = await Supabase.instance.client.auth.currentUser;
+    final loggedUser = Supabase.instance.client.auth.currentUser;
+    print(loggedUser?.id);
     UserModel? user;
     if(loggedUser!=null) user = await ref.read(supabaseServiceProvider).getUser(userId:loggedUser.id);
     return AuthControllerState(user: user);
@@ -20,9 +21,15 @@ class AuthController extends AsyncNotifier<AuthControllerState> {
     required String email,
     required String password,
   }) async {
-    await ref
+    final user = await ref
         .read(supabaseServiceProvider)
         .loginWithEmailAndPassword(email: email, password: password);
+    if(user==null) return;
+    final loggedUser =await ref
+        .read(supabaseServiceProvider)
+        .getUser(userId: user.id);
+    if(loggedUser==null) return;
+    state = AsyncData(AuthControllerState(user: loggedUser));
   }
 
   Future<void> signUpWithEmail({
@@ -35,12 +42,20 @@ class AuthController extends AsyncNotifier<AuthControllerState> {
      final user =  await ref.read(supabaseServiceProvider)
           .signUpWithEmailAndPassword(email: email, password: password);
      if(user==null) return;
+     final loggedUser = UserModel(id: user.id, name: name, email: email);
      await ref.read(supabaseServiceProvider)
-          .saveUser(email: email, name: name,id: user.id);
-
+          .saveUser(user: loggedUser);
+     state = AsyncData(AuthControllerState(user: loggedUser));
     } catch (e) {
       print('${e.toString()} email $email');
     }
+  }
+
+  Future<void> logOut() async {
+    await ref.read(supabaseServiceProvider)
+        .signOut();
+
+    state = AsyncData(AuthControllerState(user: null));
   }
 }
 

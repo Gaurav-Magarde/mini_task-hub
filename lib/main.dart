@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mini_taskhub/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'features/screen_redirect.dart';
 
@@ -18,7 +17,7 @@ class MyApp extends StatelessWidget {
     return ProviderScope(
 
       child: MaterialApp(
-        title: 'Flutter Demo',
+        title: 'Mini Task Hub',
         theme: ThemeData(
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
@@ -40,7 +39,7 @@ class MyApp extends StatelessWidget {
           ),
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
-        home: const SignUpScreen(),
+        home: const ScreenRedirect(),
 
       ),
     );
