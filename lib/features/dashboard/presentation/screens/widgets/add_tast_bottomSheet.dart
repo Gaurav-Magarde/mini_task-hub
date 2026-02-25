@@ -2,26 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mini_taskhub/features/auth/presentation/screens/widgets/text_form_field_widget.dart';
 import 'package:mini_taskhub/features/dashboard/presentation/task_controller.dart';
+import 'package:mini_taskhub/features/dashboard/task_model.dart';
+import 'package:mini_taskhub/utils.dart';
+import 'package:mini_taskhub/validators.dart';
+
+import '../../../../../app_theme.dart';
 
 class AddTaskBottomSheet extends ConsumerStatefulWidget {
-  const AddTaskBottomSheet({super.key});
-
+  const AddTaskBottomSheet({super.key,this.task});
+  final TaskModel? task;
   @override
   ConsumerState<AddTaskBottomSheet> createState() => _AddTaskBottomSheetState();
 }
 
 class _AddTaskBottomSheetState extends ConsumerState<AddTaskBottomSheet> {
   late TextEditingController taskNameController;
+  late GlobalKey<FormState> _formKey;
 
   @override
   void initState() {
     taskNameController = TextEditingController();
+    taskNameController.text = widget.task?.title??'';
+    _formKey = GlobalKey<FormState>();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final isAdding = ref.watch(taskControllerProvider.select((s)=>s.isTaskAdding));
     return SafeArea(
       child: SingleChildScrollView(
         child: Padding(
@@ -31,30 +40,58 @@ class _AddTaskBottomSheetState extends ConsumerState<AddTaskBottomSheet> {
             top: 24,
             bottom: bottom + 24,
           ),
-          child: Column(
+          child: isAdding? Center(
+            child: Column(
+              children: [
+                CircularProgressIndicator(),
+                Text("Task saving...",style: TextStyle(color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white),)
+              ],
+            ),
+          ) : Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Add New Task",
+                    widget.task==null?"Add New Task":'Edit Task',
                     style: Theme.of(
                       context,
-                    ).textTheme.titleLarge?.apply(fontWeightDelta: 2),
+                    ).textTheme.titleLarge?.apply(fontWeightDelta: 2,color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white),
                   ),
                 ],
               ),
               SizedBox(height: 16),
-              TextFormFieldWidget(
-                prefixIcon: Icons.task_alt,
-                controller: taskNameController,
-                label: "Task Name",
+              Form(
+                key: _formKey,
+                child: TextFormFieldWidget(
+                  validator: (val){
+                    return TValidator.validateEmptyText('Task Name', val);
+                  },
+                  prefixIcon: Icons.task_alt,
+                  controller: taskNameController,
+                  label: "Task Name",
+                ),
               ),
               SizedBox(height: 16),
-              ElevatedButton(onPressed: () {
-                ref.read(taskControllerProvider.notifier).saveTask(title: taskNameController.text, id: null);
-              }, child: Text("Save Task")),
+              ElevatedButton(
+                onPressed: () async {
+                  try{
+                    if(!_formKey.currentState!.validate()) return;
+                   await ref
+                        .read(taskControllerProvider.notifier)
+                        .saveTask(title: taskNameController.text,
+                        previousTask: widget.task);
+                   if(!mounted) return;
+                   SnackBarService.showCustomSnackBar(context, 'Task added successful');
+                   Navigator.pop(context);
+                  }catch(e){
+                    if(!mounted) return;
+                    SnackBarService.showCustomSnackBar(context, e.toString(),isError: true);
+                  }
+                },
+                child: Text("Save Task"),
+              ),
             ],
           ),
         ),

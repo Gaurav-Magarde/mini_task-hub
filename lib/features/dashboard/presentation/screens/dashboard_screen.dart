@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mini_taskhub/features/auth/auth_controller.dart';
 import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/add_tast_bottomSheet.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/task_tile_widget.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/task_controller.dart';
+import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/task_list_widget.dart';
+import 'package:mini_taskhub/utils.dart';
+
+import '../../../../app_theme.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
+  Widget build(BuildContext context, ref) {
     final user = ref.read(authControllerProvider).value;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.blueAccent,
         surfaceTintColor: Colors.white,
         shadowColor: Colors.grey,
         title: Column(
@@ -22,7 +24,7 @@ class DashboardScreen extends ConsumerWidget {
             Text(
               "Hii, ${user!.user!.name}",
               style: Theme.of(context).textTheme.titleLarge?.apply(
-                color: Colors.grey,
+                color: Colors.white,
                 fontWeightDelta: 3,
               ),
             ),
@@ -30,41 +32,67 @@ class DashboardScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              ref.read(authControllerProvider.notifier).logOut();
+            style: IconButton.styleFrom(elevation: 50),
+            onPressed: () async {
+              ref.read(themeProvider.notifier).toggleTheme();
             },
-            icon: Icon(Icons.logout_outlined),
-            color: Colors.redAccent,
+            icon: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(
+                ref.watch(themeProvider) == ThemeMode.dark
+                    ? Icons.light_mode
+                    : Icons.dark_mode,
+              ),
+            ),
+          ),
+          IconButton(
+            style: IconButton.styleFrom(elevation: 50),
+            onPressed: () async {
+              try {
+                await ref.read(authControllerProvider.notifier).logOut();
+                SnackBarService.showCustomSnackBar(
+                  context,
+                  "Logout successful",
+                );
+              } catch (e) {
+                SnackBarService.showCustomSnackBar(
+                  context,
+                  e.toString(),
+                  isError: true,
+                );
+              }
+            },
+            icon: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(Icons.logout_outlined, color: Colors.redAccent),
+            ),
           ),
         ],
       ),
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    "My Task",
-                    style: Theme.of(context).textTheme.headlineMedium?.apply(
-                      color: Colors.lightBlue,
-                      fontWeightDelta: 3,
-                    ),
+      body: Column(
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  "My Task",
+                  style: Theme.of(context).textTheme.headlineMedium?.apply(
+                    color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white,
+                    fontWeightDelta: 3,
                   ),
                 ),
-              ],
-            ),
-
-           const TasksListWidget(),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const TasksListWidget(),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showModalBottomSheet(
+
             context: context,
             builder: (c) {
               return AddTaskBottomSheet();
@@ -73,36 +101,8 @@ class DashboardScreen extends ConsumerWidget {
         },
         foregroundColor: Colors.white,
         backgroundColor: Colors.blueAccent,
-        child: Icon(Icons.add_task_outlined),
+        child: Icon(Icons.add),
       ),
     );
-  }
-}
-
-class TasksListWidget extends ConsumerWidget {
-  const TasksListWidget({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context,ref) {
-    final taskController = ref.watch(taskControllerProvider);
-    return taskController.when(data: (tasks){
-      if(tasks.isEmpty){
-        return Text('Np Tasks Yet ');
-      }
-      return ListView.builder(
-        itemCount: tasks.length,
-        shrinkWrap: true,
-        itemBuilder: (context, index) {
-          return TaskTileWidget(
-            onTap: () {},
-            task: tasks[index],
-            onChanged: (v) {},
-          );
-        },
-      );
-    }, error: (e,s){return Text('Error');}, loading: ()=>CircularProgressIndicator());
-
   }
 }

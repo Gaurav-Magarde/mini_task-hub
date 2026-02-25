@@ -12,12 +12,14 @@ class ScreenRedirect extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
    return authState.when(data: (data){
      final isUser = data.user;
+     print('user === > $isUser');
      if(isUser==null) {
        return LoginScreen();
      } else {
        return DashboardScreen();
      }
-   }, error: (e,s){return Text('Error');
-      }, loading: ()=>Center(child: CircularProgressIndicator(),));
+   }, error: (e,s){return
+     Scaffold(body: Center(child: Text('Something went wrong.',style: Theme.of(context).textTheme.headlineSmall,),));
+      }, loading: ()=>Scaffold(body: Center(child: CircularProgressIndicator(),)));
   }
 }
