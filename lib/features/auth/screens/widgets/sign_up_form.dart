@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mini_taskhub/features/auth/presentation/screens/login_screen.dart';
-import 'package:mini_taskhub/features/auth/presentation/screens/widgets/text_form_field_widget.dart';
+import 'package:mini_taskhub/features/auth/screens/widgets/text_form_field_widget.dart';
 import 'package:mini_taskhub/features/screen_redirect.dart';
 
-import '../../../../../app_theme.dart';
-import '../../../../../utils.dart';
-import '../../../../../validators.dart';
-import '../../../auth_controller.dart';
+import '../../../../app/app_theme.dart';
+import '../../../../utils/snackbar_service.dart';
+import '../../../../utils/validators.dart';
+import '../../auth_controller.dart';
+import '../../auth_state.dart';
+import '../login_screen.dart';
 
 class SignUpFormWidget extends ConsumerWidget {
   const SignUpFormWidget({
@@ -80,10 +81,8 @@ class SignUpFormWidget extends ConsumerWidget {
           ),
           SizedBox(height: 8),
 
-
           Consumer(
-            builder:(_,ref,_) {
-
+            builder: (_, ref, _) {
               final isLogging = ref.watch(
                 authScreenStateProvider.select((S) => S.isUserLogging),
               );
@@ -97,17 +96,25 @@ class SignUpFormWidget extends ConsumerWidget {
                         name: nameController.text,
                       );
                       if (!context.mounted) return;
-                      Navigator.pushReplacement(context, MaterialPageRoute(
-                          builder: (context) => ScreenRedirect()));
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ScreenRedirect(),
+                        ),
+                      );
                     } catch (e) {
                       if (!context.mounted) return;
                       SnackBarService.showCustomSnackBar(context, e.toString());
                     }
                   }
                 },
-                child:  isLogging ? Center(child: CircularProgressIndicator(color: Colors.white,),) :Text('Sign up'),
+                child: isLogging
+                    ? Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      )
+                    : Text('Sign up'),
               );
-            }
+            },
           ),
           const SizedBox(height: 16),
 
@@ -125,7 +132,12 @@ class SignUpFormWidget extends ConsumerWidget {
             child: Center(
               child: Text(
                 'Already have an account? Log in',
-                textAlign: TextAlign.center,style: TextStyle(color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: ref.watch(themeProvider) == ThemeMode.light
+                      ? Colors.black87
+                      : Colors.white,
+                ),
               ),
             ),
           ),

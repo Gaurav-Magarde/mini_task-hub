@@ -23,21 +23,18 @@ class AppTheme {
     ),
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
     scaffoldBackgroundColor: Colors.white,
-    textTheme: TextTheme(
-
-    ),
-    listTileTheme: ListTileThemeData(
-    ),
+    textTheme: TextTheme(),
+    listTileTheme: ListTileThemeData(),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: Colors.blueAccent
-    )
+      color: Colors.blueAccent,
+    ),
   );
 
   static final ThemeData darkAppTheme = ThemeData(
     bottomSheetTheme: BottomSheetThemeData(
-       shadowColor: Colors.white,
+      shadowColor: Colors.white,
       elevation: 5,
-      backgroundColor: Colors.black87
+      backgroundColor: Colors.black87,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -58,22 +55,14 @@ class AppTheme {
       ),
     ),
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-    textTheme: TextTheme(
-
-    ),
-    listTileTheme: ListTileThemeData(
-
-    ),
+    textTheme: TextTheme(),
+    listTileTheme: ListTileThemeData(),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: Colors.blueAccent
+      color: Colors.blueAccent,
     ),
-    scaffoldBackgroundColor: Colors.black87
-
+    scaffoldBackgroundColor: Colors.black87,
   );
-
 }
-
-
 
 class ThemeNotifier extends Notifier<ThemeMode> {
   @override

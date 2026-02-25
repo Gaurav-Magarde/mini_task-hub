@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mini_taskhub/features/auth/auth_controller.dart';
 import 'package:mini_taskhub/features/dashboard/task_model.dart';
@@ -19,7 +18,7 @@ class TaskController extends Notifier<TaskScreenState> {
   }) async {
     try {
       final isDeleting = state.isTaskAdding;
-      if(isDeleting) return;
+      if (isDeleting) return;
       state = state.copyWith(isTaskAdding: true);
       if (previousTask == null) {
         final createdAt = DateTime.now().toIso8601String();
@@ -45,7 +44,7 @@ class TaskController extends Notifier<TaskScreenState> {
       }
     } catch (e) {
       rethrow;
-    }finally{
+    } finally {
       state = state.copyWith(isTaskAdding: false);
     }
   }
@@ -53,15 +52,14 @@ class TaskController extends Notifier<TaskScreenState> {
   Future<void> deleteTask({required String id}) async {
     try {
       final isDeleting = state.isTaskDeleting;
-      if(isDeleting) return;
+      if (isDeleting) return;
       state = state.copyWith(isTaskDeleting: true);
       await ref.read(supabaseServiceProvider).deleteTask(taskId: id);
       ref.invalidate(tasksStreamProvider);
     } catch (e) {
       rethrow;
-    }finally{
+    } finally {
       state = state.copyWith(isTaskDeleting: false);
-
     }
   }
 
@@ -81,6 +79,7 @@ class TaskController extends Notifier<TaskScreenState> {
   }
 }
 
+///Tasks Streams ??
 final tasksStreamProvider = StreamProvider<List<TaskModel>>((ref) {
   final userId = ref.read(authControllerProvider).value!.user!.id;
   final rawStream = ref

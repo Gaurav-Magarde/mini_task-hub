@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mini_taskhub/features/auth/auth_controller.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/add_tast_bottomSheet.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/task_list_widget.dart';
-import 'package:mini_taskhub/utils.dart';
+import 'package:mini_taskhub/features/dashboard/screens/widgets/add_tast_bottomSheet.dart';
+import 'package:mini_taskhub/features/dashboard/screens/widgets/task_list_widget.dart';
+import 'package:mini_taskhub/utils/snackbar_service.dart';
 
-import '../../../../app_theme.dart';
+import '../../../app/app_theme.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -79,7 +79,9 @@ class DashboardScreen extends ConsumerWidget {
                 child: Text(
                   "My Task",
                   style: Theme.of(context).textTheme.headlineMedium?.apply(
-                    color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white,
+                    color: ref.watch(themeProvider) == ThemeMode.light
+                        ? Colors.black87
+                        : Colors.white,
                     fontWeightDelta: 3,
                   ),
                 ),
@@ -92,7 +94,6 @@ class DashboardScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showModalBottomSheet(
-
             context: context,
             builder: (c) {
               return AddTaskBottomSheet();

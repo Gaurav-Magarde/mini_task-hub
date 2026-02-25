@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mini_taskhub/app_theme.dart';
+import 'package:mini_taskhub/app/app_theme.dart';
+import 'package:mini_taskhub/utils/constants/API/api_keys.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'features/screen_redirect.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: 'https://njrwubsnbxiwmetexoyq.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qcnd1YnNuYnhpd21ldGV4b3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NDE2NzAsImV4cCI6MjA4NzQxNzY3MH0.vHBYG01OjrkB51BjQcllyc41BKKBAtxZBIreGyqnlr4');
+  await Supabase.initialize(url: ApiKeys.url, anonKey: ApiKeys.anon_key);
   runApp(ProviderScope(child: const MyApp()));
 }
 

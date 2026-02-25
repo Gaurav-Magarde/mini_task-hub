@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../app_theme.dart';
+import '../../../../app/app_theme.dart';
 
 class TextFormFieldWidget extends ConsumerWidget {
   const TextFormFieldWidget({
@@ -21,16 +21,29 @@ class TextFormFieldWidget extends ConsumerWidget {
   final bool obscureText;
   final TextEditingController controller;
   @override
-  Widget build(BuildContext context,ref) {
+  Widget build(BuildContext context, ref) {
     return TextFormField(
       obscureText: obscureText,
       validator: validator,
 
-      style: TextStyle(color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white),
+      style: TextStyle(
+        color: ref.watch(themeProvider) == ThemeMode.light
+            ? Colors.black87
+            : Colors.white,
+      ),
 
       decoration: InputDecoration(
-labelStyle: TextStyle(color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white),
-        prefixIcon: Icon(prefixIcon,color: ref.watch(themeProvider)==ThemeMode.light ? Colors.black87 : Colors.white,),
+        labelStyle: TextStyle(
+          color: ref.watch(themeProvider) == ThemeMode.light
+              ? Colors.black87
+              : Colors.white,
+        ),
+        prefixIcon: Icon(
+          prefixIcon,
+          color: ref.watch(themeProvider) == ThemeMode.light
+              ? Colors.black87
+              : Colors.white,
+        ),
         suffixIcon: suffix,
         labelText: label,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),

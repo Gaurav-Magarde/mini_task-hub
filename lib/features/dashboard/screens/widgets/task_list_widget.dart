@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/screens/widgets/task_tile_widget.dart';
-import 'package:mini_taskhub/features/dashboard/presentation/task_controller.dart';
+import 'package:mini_taskhub/features/dashboard/task_controller.dart';
+import 'package:mini_taskhub/features/dashboard/screens/widgets/task_tile_widget.dart';
 
-import '../../../../../app_theme.dart';
+import '../../../../app/app_theme.dart';
 
 class TasksListWidget extends ConsumerWidget {
   const TasksListWidget({super.key});

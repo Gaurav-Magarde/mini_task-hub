@@ -3,6 +3,8 @@ import 'package:mini_taskhub/features/auth/user_model.dart';
 import 'package:mini_taskhub/features/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_state.dart';
+
 final authControllerProvider =
     AsyncNotifierProvider<AuthController, AuthControllerState>(() {
       return AuthController();
@@ -11,19 +13,20 @@ final authControllerProvider =
 class AuthController extends AsyncNotifier<AuthControllerState> {
   @override
   Future<AuthControllerState> build() async {
-    final authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
-      final event = data.event;
-      final session = data.session;
+    final authSubscription = Supabase.instance.client.auth.onAuthStateChange
+        .listen((data) async {
+          final event = data.event;
+          final session = data.session;
 
-      if (event == AuthChangeEvent.signedIn && session != null) {
-        final user = await ref.read(supabaseServiceProvider).getUser(userId: session.user.id);
-        state = AsyncData(AuthControllerState(user: user));
-      }
-      else if (event == AuthChangeEvent.signedOut) {
-        state = AsyncData(AuthControllerState(user: null));
-      }
-    });
-
+          if (event == AuthChangeEvent.signedIn && session != null) {
+            final user = await ref
+                .read(supabaseServiceProvider)
+                .getUser(userId: session.user.id);
+            state = AsyncData(AuthControllerState(user: user));
+          } else if (event == AuthChangeEvent.signedOut) {
+            state = AsyncData(AuthControllerState(user: null));
+          }
+        });
 
     ref.onDispose(() {
       authSubscription.cancel();
@@ -47,9 +50,7 @@ class AuthController extends AsyncNotifier<AuthControllerState> {
         authScreenStateProvider.select((s) => s.isUserLogging),
       );
       if (isLogging) return;
-      ref.read(
-        authScreenStateProvider.notifier,
-      ).changeUserLogging(true);
+      ref.read(authScreenStateProvider.notifier).changeUserLogging(true);
       final user = await ref
           .read(supabaseServiceProvider)
           .loginWithEmailAndPassword(email: email, password: password);
@@ -66,7 +67,7 @@ class AuthController extends AsyncNotifier<AuthControllerState> {
     }
   }
 
-  void togglePasswordObsecure(){
+  void togglePasswordObsecure() {
     ref.read(authScreenStateProvider.notifier).togglePasswordObscure();
   }
 
@@ -102,47 +103,3 @@ class AuthController extends AsyncNotifier<AuthControllerState> {
   }
 }
 
-class AuthControllerState {
-  final UserModel? user;
-  AuthControllerState({required this.user});
-}
-
-final authScreenStateProvider = NotifierProvider(() {
-  return AuthScreenNotifier();
-});
-
-class AuthScreenNotifier extends Notifier<AuthScreenState> {
-  @override
-  AuthScreenState build() {
-    return AuthScreenState(isPasswordObscure: false, isUserLogging: false);
-  }
-
-  void changePasswordObscure(bool changeTO) {
-    state = state.copyWith(isPasswordObscure: changeTO);
-  }
-
-  void changeUserLogging(bool changeTo) {
-    state = state.copyWith(isUserLogging: changeTo);
-  }
-
-  void togglePasswordObscure() {
-    state = state.copyWith(isPasswordObscure: !state.isPasswordObscure);
-  }
-}
-
-class AuthScreenState {
-  final bool isUserLogging;
-  final bool isPasswordObscure;
-
-  AuthScreenState({
-    required this.isPasswordObscure,
-    required this.isUserLogging,
-  });
-
-  AuthScreenState copyWith({bool? isUserLogging, bool? isPasswordObscure}) {
-    return AuthScreenState(
-      isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
-      isUserLogging: isUserLogging ?? this.isUserLogging,
-    );
-  }
-}
